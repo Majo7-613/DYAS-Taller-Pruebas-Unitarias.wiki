@@ -1,11 +1,5 @@
 # 02 — Patrón AAA (Arrange – Act – Assert)
 
-Las 18 pruebas por ejemplo de la suite siguen el mismo esqueleto de tres pasos. La uniformidad es deliberada: cuando todas las pruebas tienen la misma forma, leer una prueba nueva cuesta cero.
-
----
-
-## El ejemplo canónico
-
 ```java
 @Test
 @DisplayName("Dado una persona viva de 17 anios con id valido, "
@@ -30,7 +24,7 @@ void shouldRejectUnderageAt17() {
 
 ---
 
-## Pautas que adoptamos
+## Pautas
 
 ### 1. El *Act* es siempre una sola línea
 
@@ -51,8 +45,6 @@ void shouldReturnDuplicatedWhenSameIdRegisteredTwice() {
 }
 ```
 
-El primer `registerVoter` **no** es lo que estamos probando; es lo que crea la condición "documento ya inscrito". Ubicarlo en el *Arrange* deja explícito qué se está midiendo.
-
 ### 2. El *Arrange* comenta la intención, no la mecánica
 
 `// Arrange: valor limite superior de la clase "menor de edad"` aporta algo. `// Arrange: crear una persona` no aporta nada: eso ya lo dice la línea siguiente. El comentario justifica **por qué ese dato y no otro**, que es lo único que el código no puede decir por sí solo.
@@ -67,8 +59,6 @@ void setUp() {
     registry = new Registry();   // instancia limpia para cada prueba
 }
 ```
-
-Empezó como una forma de no repetir `new Registry()`. Cuando `Registry` pasó a tener estado (la regla de duplicados), se volvió **imprescindible**: garantiza que ninguna prueba herede los documentos inscritos por otra. Ver la iteración 6 en [Historia TDD](01-Historia-TDD#iteración-6--los-duplicados-r6).
 
 > Un defecto real de este taller vino justo de romper esta regla: una prueba declaraba su propia variable local `Registry registry = new Registry();` que sombreaba el campo, saltándose el `@BeforeEach` sin que nada avisara. Está registrado como defecto 07.
 
@@ -86,8 +76,6 @@ Cada prueba lleva un `@DisplayName` redactado en Given–When–Then:
         + "entonces el resultado es DUPLICATED")
 ```
 
-Así, la misma prueba sirve a dos audiencias: la estructura AAA organiza el código para quien lo mantiene, y el `@DisplayName` produce un reporte legible para quien define el negocio. No hay dos artefactos que mantener sincronizados — el reporte de pruebas **es** la especificación. Ver [Escenarios BDD](04-BDD-Escenarios).
-
 ### 6. Varias aserciones solo cuando describen un mismo hecho
 
 La regla general es una aserción por prueba. `shouldAllowDifferentIds` tiene dos, y con razón:
@@ -100,8 +88,6 @@ assertEquals(RegisterResult.VALID, segundoResultado);
 El hecho que se afirma es único —"documentos distintos no se estorban entre sí"— y necesita las dos mitades para quedar dicho. Lo que evitamos es la prueba que verifica tres comportamientos sin relación entre sí: cuando falla, no se sabe cuál se rompió.
 
 ---
-
-## Por qué insistimos en esto
 
 | Sin AAA | Con AAA |
 |---|---|

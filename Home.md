@@ -1,13 +1,10 @@
 # Taller de Pruebas Unitarias — Registraduría
 
-Documentación de entrega del taller de **Desarrollo Dirigido por Pruebas (TDD)** sobre una **Arquitectura Limpia**.
+Documentación de entrega del taller de **Desarrollo Dirigido por Pruebas (TDD)**.
 
-**Asignatura:** Testing y Validación de Software
-**Programa:** Maestría en Ingeniería de Software — Universidad de La Sabana
-**Repositorio:** [DYAS-Taller-Pruebas-Unitarias](https://github.com/Majo7-613/DYAS-Taller-Pruebas-Unitarias)
-**Equipo:** ver [`integrantes.txt`](https://github.com/Majo7-613/DYAS-Taller-Pruebas-Unitarias/blob/main/integrantes.txt)
-
----
+* **Asignatura:** Diseño y Arquitectura de Software
+* **Repositorio:** [DYAS-Taller-Pruebas-Unitarias](https://github.com/Majo7-613/DYAS-Taller-Pruebas-Unitarias)
+* **Equipo:** María José Almanza Caviedes
 
 ## Resultados en una línea
 
@@ -21,7 +18,7 @@ Documentación de entrega del taller de **Desarrollo Dirigido por Pruebas (TDD)*
 | Iteraciones TDD documentadas | **5** | ≥ 3 |
 | Defectos registrados | **8**, ninguno abierto | ≥ 1 |
 
-El `pom.xml` verifica los dos umbrales automáticamente: si la cobertura baja del 80 % o el *mutation score* del 60 %, **el build falla**. No son cifras declaradas en un documento, son condiciones que el proyecto se impone a sí mismo en cada ejecución.
+El `pom.xml` verifica los dos umbrales automáticamente: si la cobertura baja del 80 % o el mutation score del 60 %, el build falla. 
 
 ---
 
@@ -36,7 +33,7 @@ El `pom.xml` verifica los dos umbrales automáticamente: si la cobertura baja de
 | [05 — Pruebas de propiedades](05-Pruebas-de-Propiedades) | jqwik, las 9 propiedades y el contraejemplo reducido |
 | [06 — Resultados](06-Resultados) | JaCoCo, PIT y el análisis del mutante sobreviviente |
 | [07 — Gestión de defectos](07-Gestion-de-Defectos) | Los 8 defectos y su evidencia |
-| [08 — Reflexión final](08-Reflexion-Final) | Qué no se cubrió, qué aprendimos, cómo mejoraríamos el diseño |
+| [08 — Reflexión final](08-Reflexion-Final) | Qué no se cubrió, aprendizajes, posibles mejoras del diseño |
 
 ---
 
@@ -84,8 +81,6 @@ registraduria/
        └─ service/     RegistryTest, RegistryPropertiesTest
 ```
 
-Todo el código es **dominio puro**: no hay base de datos, ni HTTP, ni framework. Las dependencias apuntan hacia adentro, así que las pruebas se ejecutan en milisegundos y sin ningún montaje previo — no hay contenedores que levantar ni dobles de prueba que configurar.
-
 **Código fuente:**
 [`Registry.java`](https://github.com/Majo7-613/DYAS-Taller-Pruebas-Unitarias/blob/main/registraduria/src/main/java/edu/unisabana/tyvs/domain/service/Registry.java) ·
 [`Person.java`](https://github.com/Majo7-613/DYAS-Taller-Pruebas-Unitarias/blob/main/registraduria/src/main/java/edu/unisabana/tyvs/domain/model/Person.java) ·
@@ -113,6 +108,3 @@ mvn clean verify
 mvn test-compile org.pitest:pitest-maven:mutationCoverage
 ```
 
-Requiere **JDK 17** y Maven 3.9+.
-
-El repositorio también tiene [integración continua](https://github.com/Majo7-613/DYAS-Taller-Pruebas-Unitarias/blob/main/.github/workflows/ci.yml): cada `push` y cada *pull request* ejecuta los tres comandos y publica los reportes como artefactos.

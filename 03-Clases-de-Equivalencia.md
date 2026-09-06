@@ -80,37 +80,3 @@ Cada fila enlaza una clase de equivalencia con la entrada que la representa y **
 | 15 | Documento liberado tras un rechazo | `id=9, age=15` y luego `id=9, age=20` | `UNDERAGE` + `VALID` | `shouldNotRegisterIdWhenPersonIsRejected` |
 | 16 | Conflicto R3 vs R5 | `age=15, alive=false` | `DEAD` | `shouldPrioritizeDeadOverUnderage` |
 | 17 | Conflicto R2 vs R3 | `id=0, alive=false` | `INVALID` | `shouldPrioritizeInvalidIdOverDead` |
-
-**17 clases cubiertas** — la entrega pedía al menos 5.
-
-Todas viven en [`RegistryTest.java`](https://github.com/Majo7-613/DYAS-Taller-Pruebas-Unitarias/blob/main/registraduria/src/test/java/edu/unisabana/tyvs/domain/service/RegistryTest.java).
-
----
-
-## Las tres decisiones que no eran obvias
-
-### Por qué `0` es `UNDERAGE` y no `INVALID_AGE` (fila 7)
-
-`0` es la frontera entre dos clases inválidas por motivos distintos, y es fácil equivocarse. Un recién nacido tiene una edad **biológicamente posible**: no es un dato corrupto, es una persona que todavía no puede votar. Por eso `0` cae en la clase "menor de edad".
-
-Sin esta prueba, alguien podría implementar R4 como `edad <= 0` y el resultado seguiría pareciendo correcto en todos los demás casos.
-
-### Por qué las filas 16 y 17 existen
-
-Son las únicas entradas que pertenecen a **dos clases inválidas a la vez**. Una persona muerta de 15 años incumple R3 y R5; el sistema debe responder `DEAD`, porque R3 se evalúa primero.
-
-Estas dos filas no cubren una regla nueva: cubren la **interacción** entre reglas, que es donde el orden de evaluación deja de ser un detalle interno y se vuelve comportamiento observable.
-
-### Por qué la fila 15 no es redundante con la 13
-
-La 13 pregunta "¿se rechaza un documento repetido?". La 15 pregunta algo más fino: "¿qué cuenta como *ocupar* un documento?". La respuesta correcta es que solo un registro **exitoso** lo consume — un intento rechazado deja el documento libre.
-
-Es una distinción que ninguna otra prueba de la suite verifica. Lo comprobamos inyectando el error a propósito: de las 30 pruebas, **solo esta falló**. Ver el defecto 05 en [Gestión de defectos](07-Gestion-de-Defectos).
-
----
-
-## El límite de esta técnica
-
-Las clases de equivalencia descansan en un supuesto: **que acertamos al definir los grupos**. Si el código tratara distinto al `17` y al `0` aunque los dos sean "menores de edad", el representante que elegimos a mano jamás lo revelaría.
-
-Por eso cada partición importante tiene además una **propiedad** que recorre el rango completo con 1000 casos generados. Las dos técnicas se complementan: la tabla de arriba documenta y explica, las propiedades exploran. Ver [Pruebas de propiedades](05-Pruebas-de-Propiedades).

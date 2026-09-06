@@ -36,7 +36,7 @@ El único defecto del taller que no fue una regla ausente, sino una regla mal or
 
 > La corrección no fue añadir código, sino insertarlo en el punto correcto de la secuencia. De ahí que el orden de evaluación esté fijado con pruebas explícitas y no solo documentado.
 
-## Qué nos llevamos de la gestión de defectos
+## Aprendizajes de la gestión de defectos
 
 **Un defecto sin prueba no está cerrado.** Los ocho tienen una prueba asociada. Cerrar un defecto arreglando el código y siguiendo adelante deja abierta la puerta a que vuelva; la prueba es lo que convierte la corrección en permanente.
 

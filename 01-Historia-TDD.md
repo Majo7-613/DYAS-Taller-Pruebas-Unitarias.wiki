@@ -23,25 +23,11 @@ c042dea  refactor: extrae MIN_VALID_ID, MIN_AGE, MAX_AGE y MIN_VOTING_AGE (REFAC
 
 ---
 
-## Iteración 0 — Limpiar antes de empezar
-
-Antes de la primera prueba nueva encontramos dos problemas heredados que había que resolver, porque invalidaban cualquier medición posterior.
-
-**Existían dos `Registry.java`**, con el mismo paquete `edu.unisabana.tyvs.domain.service`: uno en `src/main` y otro en `src/test`. La copia del árbol de pruebas **sombreaba** a la de producción en el classpath de pruebas. El efecto era silencioso y grave: las pruebas ejercitaban la copia, mientras PIT mutaba la clase real. Un `mvn test` en verde no decía nada sobre el código que de verdad se iba a entregar, y el *mutation score* habría medido una clase que ninguna prueba cargaba.
-
-**Una prueba anulaba su propio `@BeforeEach`**: `shouldRegisterValidPerson` declaraba una variable local `Registry registry = new Registry();` que sombreaba el campo de la clase. Inofensivo mientras `Registry` no tuviera estado, pero una bomba de tiempo para la iteración 6.
-
-Ambos quedaron documentados como defectos 06 y 07 en [Gestión de defectos](07-Gestion-de-Defectos).
-
-> **Lección**: antes de medir, hay que asegurarse de estar midiendo lo correcto. Una suite en verde sobre el archivo equivocado es peor que una suite en rojo, porque genera confianza injustificada.
-
----
-
 ## Iteración 3 — El número de documento (R2)
 
 ### 🔴 RED
 
-Escribimos primero la prueba. Usamos `@ParameterizedTest` porque la clase de equivalencia "documento no positivo" tiene tres representantes que merecen el mismo trato: el borde (`0`) y dos negativos (`-1`, `-5`).
+Se escribe primero la prueba. Usamos `@ParameterizedTest` porque la clase de equivalencia "documento no positivo" tiene tres representantes que merecen el mismo trato: el borde (`0`) y dos negativos (`-1`, `-5`).
 
 ```java
 @ParameterizedTest(name = "id = {0}")
@@ -58,7 +44,7 @@ void shouldRejectWhenIdIsZeroOrNegative(int invalidId) {
 }
 ```
 
-Y añadimos el borde del otro lado, `id = 1`, que debe seguir siendo válido: sin él, una implementación que rechazara *todos* los documentos también pasaría.
+Y se añade el borde del otro lado, `id = 1`, que debe seguir siendo válido: sin él, una implementación que rechazara *todos* los documentos también pasaría.
 
 ```
 [ERROR] shouldRejectWhenIdIsZeroOrNegative(int)[1] expected: <INVALID> but was: <VALID>
@@ -77,11 +63,8 @@ if (p.getId() <= 0) {
 }
 ```
 
-`Tests run: 10, Failures: 0` ✅
+`Tests run: 10, Failures: 0` 
 
-### 🔵 REFACTOR
-
-Nada que limpiar todavía. Un refactor vacío también es una respuesta válida del ciclo: no se refactoriza por cumplir, se refactoriza cuando hay duplicación o falta de claridad.
 
 ---
 
@@ -89,7 +72,6 @@ Nada que limpiar todavía. Un refactor vacío también es una respuesta válida 
 
 ### 🔴 RED
 
-Aquí escribimos por primera vez **dos pruebas del mismo hecho a distinto nivel**: un ejemplo concreto y una propiedad sobre todo el rango.
 
 ```java
 @Test
@@ -110,7 +92,6 @@ Las dos fallaron:
 [ERROR] RegistryPropertiesTest.todoMenorDeEdadEsRechazado  expected: <UNDERAGE> but was: <VALID>
 ```
 
-Pero fallaron de forma distinta, y esa diferencia es el motivo por el que vale la pena tener las dos. jqwik encontró el fallo con una entrada aleatoria y luego la **redujo** al caso mínimo que todavía rompe la regla:
 
 ```
 Shrunk Sample (4 steps)          Original Sample
@@ -121,8 +102,6 @@ Shrunk Sample (4 steps)          Original Sample
   arg3: MALE                       arg3: FEMALE
 ```
 
-Ver el análisis completo en [Pruebas de propiedades](05-Pruebas-de-Propiedades#el-contraejemplo-reducido).
-
 ### 🟢 GREEN
 
 ```java
@@ -131,13 +110,12 @@ if (p.getAge() < 18) {
 }
 ```
 
-`Tests run: 13, Failures: 0` ✅
+`Tests run: 13, Failures: 0`
 
 ---
 
 ## Iteración 5 — El rango biológico de la edad (R4)
 
-**Esta fue la iteración que más nos enseñó**, porque el rojo no reveló una regla ausente sino una regla *mal ubicada*.
 
 ### 🔴 RED
 
@@ -151,7 +129,7 @@ Cuatro pruebas que recorren las cuatro fronteras de la edad: `-1`, `0`, `120` y 
 Tests run: 18, Failures: 3
 ```
 
-Fíjese en el primero: **`but was: <UNDERAGE>`**, no `<VALID>`. La guarda `edad < 18` que habíamos escrito en la iteración 4 estaba capturando también las edades negativas y clasificándolas como "menor de edad".
+El primero: **`but was: <UNDERAGE>`**, no `<VALID>`. La guarda `edad < 18` que se había escrito en la iteración 4 estaba capturando también las edades negativas y clasificándolas como "menor de edad".
 
 Es una respuesta plausible —técnicamente, `-1 < 18`— y sin embargo incorrecta. Una edad de `-1` no describe a un menor: describe un dato imposible. Confundirlos oculta un error de captura de datos detrás de una respuesta de negocio que parece razonable.
 
@@ -171,11 +149,11 @@ if (p.getAge() < 18) {                                // R5
 }
 ```
 
-`Tests run: 18, Failures: 0` ✅
+`Tests run: 18, Failures: 0` 
 
 Y la prueba `shouldRejectAgeZeroAsUnderage` fija la frontera exacta entre las dos reglas: `0` **sí** es una edad biológicamente posible, así que devuelve `UNDERAGE` y no `INVALID_AGE`. Sin esa prueba, alguien podría "arreglar" R4 usando `edad <= 0` y nadie se enteraría.
 
-> **Lección**: una regla puede estar implementada y aun así ser incorrecta, si se evalúa en el orden equivocado. El orden no es un detalle interno — es comportamiento observable, y por lo tanto hay que probarlo.
+> **Lección**: una regla puede estar implementada y aun así ser incorrecta, si se evalúa en el orden equivocado. 
 
 ---
 
@@ -193,7 +171,6 @@ Tests run: 22, Failures: 2
 
 ### 🟢 GREEN
 
-Esta regla es distinta de todas las anteriores: no se puede responder mirando a la persona. Hay que recordar **qué pasó antes**. `Registry` deja de ser una función pura y pasa a ser un objeto con estado:
 
 ```java
 private final Set<Integer> registeredIds = new HashSet<>();
@@ -205,31 +182,20 @@ registeredIds.add(p.getId());
 return RegisterResult.VALID;
 ```
 
-Dos decisiones de diseño que parecen menores y no lo son:
+`Tests run: 22, Failures: 0` 
 
-**El `Set` es de instancia, nunca estático.** Un `static` haría que el estado se filtrara entre pruebas y el resultado dependiera del orden de ejecución de la suite. La propiedad `elResultadoNoDependeDeLaInstancia` vigila justamente eso.
+### 🔵 REFACTOR 
 
-**El `add` es la última instrucción.** Solo un registro exitoso consume el número de documento; si cualquier regla anterior rechaza a la persona, el documento sigue libre. Lo verificamos inyectando el error a propósito — ver el defecto 05 en [Gestión de defectos](07-Gestion-de-Defectos).
+El `@BeforeEach` que se introdujo en la iteración 2 parecía una limpieza estética — evitar repetir `new Registry()` en cada prueba. Al hacer que `Registry` tuviera estado, ese mismo `@BeforeEach` pasó a ser una **condición necesaria para que las pruebas sean independientes**. Sin él, la primera prueba que registrara el `id = 1` contaminaría a todas las siguientes, y los fallos aparecerían y desaparecerían según el orden de ejecución: la clase de defecto más difícil de diagnosticar que existe en una suite.
 
-`Tests run: 22, Failures: 0` ✅
-
-### 🔵 REFACTOR — el que ya habíamos hecho
-
-Aquí ocurrió lo más interesante del taller, y no fue un cambio de código: fue darnos cuenta de para qué servía un cambio anterior.
-
-El `@BeforeEach` que introdujimos en la iteración 2 parecía una limpieza estética — evitar repetir `new Registry()` en cada prueba. Al hacer que `Registry` tuviera estado, ese mismo `@BeforeEach` pasó a ser una **condición necesaria para que las pruebas sean independientes**. Sin él, la primera prueba que registrara el `id = 1` contaminaría a todas las siguientes, y los fallos aparecerían y desaparecerían según el orden de ejecución: la clase de defecto más difícil de diagnosticar que existe en una suite.
-
-> **Lección**: el paso *Refactor* no es opcional ni cosmético. Una limpieza hecha por legibilidad terminó siendo la que permitió que la iteración 6 fuera segura.
+> **Lección**: el paso *Refactor* no es opcional. Una limpieza hecha por legibilidad terminó siendo la que permitió que la iteración 6 fuera segura.
 
 ---
 
 ## Iteración 7 — Refactor de calidad
 
-Todo en verde, ninguna regla nueva. Es el momento de mejorar el código sin cambiar su comportamiento.
-
 ### Constantes con nombre
 
-Los números mágicos desaparecieron del código de producción **y de las pruebas**:
 
 ```java
 public static final int MIN_VALID_ID    = 1;
@@ -238,7 +204,6 @@ public static final int MAX_AGE         = 120;
 public static final int MIN_VOTING_AGE  = 18;
 ```
 
-En las pruebas, el cambio hace que cada valor límite declare **por qué** es un límite:
 
 ```java
 // antes                                    // después
@@ -257,11 +222,11 @@ Añadimos dos pruebas que no cubren ninguna regla nueva, sino la **interacción*
 
 Estas pruebas pasaron desde el primer intento, porque el orden ya era el correcto. No son parte de un ciclo rojo-verde: son **pruebas de caracterización**. Su valor no es descubrir un error hoy, sino impedir que mañana alguien reordene las guardas creyendo que da igual.
 
-`Tests run: 27, Failures: 0` ✅
+`Tests run: 27, Failures: 0` 
 
 ---
 
-## Epílogo — La iteración que no vino de una prueba
+## Epílogo 
 
 Con todo en verde y **100 % de cobertura**, ejecutamos PIT. Sobrevivieron dos mutantes:
 
@@ -272,9 +237,7 @@ Person.getGender() -> reemplazar el retorno por null   SOBREVIVE
 
 `registerVoter` nunca consulta el nombre ni el género. Los getters se ejecutaban al construir el objeto —por eso JaCoCo los daba por cubiertos— pero su valor no influía en ningún resultado verificado. Podíamos romperlos y **ninguna de las 27 pruebas se enteraba**.
 
-La respuesta fue [`PersonTest`](https://github.com/Majo7-613/DYAS-Taller-Pruebas-Unitarias/blob/main/registraduria/src/test/java/edu/unisabana/tyvs/domain/model/PersonTest.java), que afirma el contrato del modelo: cada getter devuelve lo que recibió el constructor. El *mutation score* pasó de **91,67 % a 100 %**.
-
-> **Lección final**: la cobertura mide qué código se **ejecutó**; la mutación mide qué comportamiento se **verificó**. Teníamos el 100 % de la primera y aun así había código que nadie estaba probando. Ver el análisis completo en [Resultados](06-Resultados).
+La respuesta fue PersonTest, que afirma el contrato del modelo: cada getter devuelve lo que recibió el constructor. El *mutation score* pasó de **91,67 % a 100 %**.
 
 ---
 

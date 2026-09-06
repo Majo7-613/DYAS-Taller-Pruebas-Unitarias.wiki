@@ -28,8 +28,6 @@
 
 ---
 
-## Un defecto
-
 ### Defecto 03 — Una regla implementada puede ser incorrecta
 
 El único defecto del taller que no fue una regla ausente, sino una regla mal ordenada. Tras implementar R5 (`edad < 18 → UNDERAGE`), una edad de `-1` devolvía `UNDERAGE`. Técnicamente coherente —`-1 < 18`— y funcionalmente equivocado: `-1` no describe a un menor de edad, describe un dato imposible. El sistema estaba ocultando un error de captura de datos detrás de una respuesta de negocio plausible.
